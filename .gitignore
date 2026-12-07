@@ -3,8 +3,15 @@
 ##
 ## Get latest from `dotnet new gitignore`
 
-# dotenv files
+# Local secrets and environment files
+appsettings.Development.json
+appsettings.*.local.json
 .env
+*.secret
+
+# OS-generated files (for teammates on Mac or Windows)
+.DS_Store
+Thumbs.db
 
 # User-specific files
 *.rsuser
