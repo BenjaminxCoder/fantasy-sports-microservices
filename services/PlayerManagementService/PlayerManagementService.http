@@ -1,6 +1,31 @@
 @PlayerManagementService_HostAddress = http://localhost:5214
 
-GET {{PlayerManagementService_HostAddress}}/weatherforecast/
+### Get all players
+GET {{PlayerManagementService_HostAddress}}/api/players
 Accept: application/json
 
-###
+### Get only available (undrafted) players
+GET {{PlayerManagementService_HostAddress}}/api/players?availableOnly=true
+Accept: application/json
+
+### Draft player 1 to team 1
+POST {{PlayerManagementService_HostAddress}}/api/players/draft
+Content-Type: application/json
+
+{
+  "playerId": 1,
+  "teamId": 1
+}
+
+### Get roster for team 1
+GET {{PlayerManagementService_HostAddress}}/api/players?teamId=1
+Accept: application/json
+
+### Release player 1 from team 1
+POST {{PlayerManagementService_HostAddress}}/api/players/release
+Content-Type: application/json
+
+{
+  "playerId": 1,
+  "teamId": 1
+}

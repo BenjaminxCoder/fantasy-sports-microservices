@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PlayerManagementService.Data;
@@ -15,25 +12,23 @@ namespace PlayerManagementService.Controllers
         private readonly PlayerDbContext _context;
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IConfiguration _configuration;
-        private readonly ILogger<PlayersController> _logger;
 
         public PlayersController(
             PlayerDbContext context,
             IHttpClientFactory httpClientFactory,
-            IConfiguration configuration,
-            ILogger<PlayersController> logger)
+            IConfiguration configuration)
         {
             _context = context;
             _httpClientFactory = httpClientFactory;
             _configuration = configuration;
-            _logger = logger;
         }
 
-        // GET: api/players [supports optional ?availableOnly=true or ?teamId=1]
+        // GET: api/players?availableOnly=true&teamId=1&position=Center
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Player>>> GetPlayers(
-            [FromQuery] bool? availableOnly = null,
-            [FromQuery] int? teamId = null)
+            [FromQuery] bool? availableOnly,
+            [FromQuery] int? teamId,
+            [FromQuery] string? position)
         {
             var query = _context.Players.AsQueryable();
 
@@ -42,6 +37,9 @@ namespace PlayerManagementService.Controllers
 
             if (teamId.HasValue)
                 query = query.Where(p => p.TeamId == teamId.Value);
+
+            if (!string.IsNullOrWhiteSpace(position))
+                query = query.Where(p => p.Position.ToLower() == position.ToLower());
 
             return Ok(await query.ToListAsync());
         }
@@ -63,7 +61,7 @@ namespace PlayerManagementService.Controllers
         {
             var player = await _context.Players.FindAsync(request.PlayerId);
             if (player == null)
-                return NotFound(new { message = $"Player with ID {request.PlayerId} not found." });
+                return NotFound(new { message = $"Player {request.PlayerId} not found." });
 
             if (player.IsDrafted)
                 return BadRequest(new { message = $"{player.Name} is already drafted to Team {player.TeamId}." });
@@ -72,14 +70,13 @@ namespace PlayerManagementService.Controllers
             player.TeamId = request.TeamId;
             await _context.SaveChangesAsync();
 
-            // Notify Team Management Service  [won't crash if that service is offline]
-            var notificationStatus = await NotifyTeamServiceAsync(player, "drafted");
+            bool notified = await NotifyTeamServiceAsync(player.PlayerId, request.TeamId, "drafted");
 
             return Ok(new
             {
-                message = $"{player.Name} successfully drafted to Team {request.TeamId}.",
+                message = $"{player.Name} drafted to Team {request.TeamId}.",
                 player,
-                teamServiceNotified = notificationStatus
+                teamServiceNotified = notified
             });
         }
 
@@ -89,7 +86,7 @@ namespace PlayerManagementService.Controllers
         {
             var player = await _context.Players.FindAsync(request.PlayerId);
             if (player == null)
-                return NotFound(new { message = $"Player with ID {request.PlayerId} not found." });
+                return NotFound(new { message = $"Player {request.PlayerId} not found." });
 
             if (!player.IsDrafted || player.TeamId != request.TeamId)
                 return BadRequest(new { message = $"{player.Name} is not currently on Team {request.TeamId}." });
@@ -98,41 +95,46 @@ namespace PlayerManagementService.Controllers
             player.TeamId = null;
             await _context.SaveChangesAsync();
 
-            var notificationStatus = await NotifyTeamServiceAsync(player, "released");
+            bool notified = await NotifyTeamServiceAsync(player.PlayerId, request.TeamId, "released");
 
             return Ok(new
             {
-                message = $"{player.Name} released back to the free agent pool.",
+                message = $"{player.Name} released from Team {request.TeamId}.",
                 player,
-                teamServiceNotified = notificationStatus
+                teamServiceNotified = notified
             });
         }
 
-        private async Task<bool> NotifyTeamServiceAsync(Player player, string action)
+        private async Task<bool> NotifyTeamServiceAsync(int playerId, int teamId, string action)
         {
-            var teamServiceUrl = _configuration["ServiceUrls:TeamManagementService"];
+            var teamServiceUrl = _configuration["Services:TeamServiceUrl"];
             if (string.IsNullOrWhiteSpace(teamServiceUrl))
                 return false;
 
             try
             {
                 var client = _httpClientFactory.CreateClient();
-                var payload = new
-                {
-                    playerId = player.PlayerId,
-                    playerName = player.Name,
-                    teamId = player.TeamId,
-                    action
-                };
+                client.Timeout = TimeSpan.FromSeconds(5);
 
-                var response = await client.PostAsJsonAsync($"{teamServiceUrl}/api/teams/roster-update", payload);
+                var apiKey = _configuration["ApiKey"];
+                if (!string.IsNullOrWhiteSpace(apiKey))
+                    client.DefaultRequestHeaders.Add("X-Api-Key", apiKey);
+
+                var payload = new { playerId, teamId, action };
+                var response = await client.PostAsJsonAsync($"{teamServiceUrl.TrimEnd('/')}/api/teams/roster-update", payload);
                 return response.IsSuccessStatusCode;
             }
-            catch (Exception ex)
+            catch
             {
-                _logger.LogWarning($"Could not reach Team Management Service: {ex.Message}");
+                // Fault tolerance: Player draft/release succeeds even if Team Service is offline
                 return false;
             }
         }
+    }
+
+    public class DraftRequest
+    {
+        public int PlayerId { get; set; }
+        public int TeamId { get; set; }
     }
 }
