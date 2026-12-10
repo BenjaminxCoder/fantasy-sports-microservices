@@ -97,4 +97,50 @@ public class LeaderboardController : ControllerBase
                 "Unable to save the leaderboard. Please try again.");
         }
     }
+
+    // Calculate and save rankings using the three other services.
+    [HttpPost("refresh")]
+    public async Task<IActionResult> Refresh(
+        [FromServices] LeaderboardRefreshService refreshService,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var refreshId = await refreshService.RefreshAsync(cancellationToken);
+
+            return Ok(new
+            {
+                message = "Leaderboard refreshed.",
+                refreshId
+            });
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogError(ex, "A service request failed during refresh.");
+
+            return StatusCode(503,
+                "A required service is unavailable. Existing rankings were kept.");
+        }
+        catch (OperationCanceledException)
+            when (!cancellationToken.IsCancellationRequested)
+        {
+            return StatusCode(504,
+                "A required service took too long. Existing rankings were kept.");
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogError(ex, "Leaderboard refresh could not be completed.");
+
+            return StatusCode(503,
+                "Unable to refresh rankings. Check configuration and service data.");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Leaderboard refresh failed.");
+
+            return StatusCode(503,
+                "Unable to refresh rankings. Please try again.");
+        }
+    }
+
 }

@@ -18,6 +18,8 @@ builder.Services.AddDbContext<LeaderboardDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("FantasySportsDb")));
 builder.Services.AddScoped<LeaderboardService.Services.LeaderboardStorageService>();
+builder.Services.AddScoped<LeaderboardService.Services.PerformanceApiClient>();
+builder.Services.AddScoped<LeaderboardService.Services.LeaderboardRefreshService>();
 
 
 var app = builder.Build();

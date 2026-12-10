@@ -65,3 +65,12 @@ X-Api-Key: {{LeaderboardApiKey}}
 ### Read the latest saved leaderboard.
 GET {{LeaderboardService_HostAddress}}/api/leaderboard
 X-Api-Key: {{LeaderboardApiKey}}
+
+
+### Check player totals from the Performance Service.
+GET https://dev422performancetracking-dylan-hgergdewg5hbc5gk.eastus-01.azurewebsites.net/api/stats/totals?playerIDs=1,5,9
+X-Api-Key: DYLAN_API_KEY
+
+### Calculate and save real team rankings.
+POST {{LeaderboardService_HostAddress}}/api/leaderboard/refresh
+X-Api-Key: {{LeaderboardApiKey}}
