@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fantasy Sports Team Management</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 0;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        header {
+            text-align: center;
+            padding: 10px 0;
+            background-color: #4CAF50;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        section {
+            margin-bottom: 30px;
+            padding: 10px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        button {
+            padding: 10px 20px;
+            margin-top: 10px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        input, select {
+            padding: 10px;
+            margin: 5px 0;
+            width: 100%;
+            box-sizing: border-box;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+
+        .results {
+            margin-top: 20px;
+        }
+
+        .results pre {
+            background: #eee;
+            padding: 10px;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Fantasy Sports Team Management</h1>
+        <p>Manage your teams, draft players, and track performance!</p>
+    </header>
+
+    <section id="team-management">
+        <h2>Team Management</h2>
+
+        <form id="create-team-form">
+            <label for="team-name">Team Name</label>
+            <input type="text" id="team-name"
+                placeholder="Enter team name" required>
+
+            <label for="owner-name">Owner Name</label>
+            <input type="text" id="owner-name"
+                placeholder="Enter owner name" required>
+
+            <button type="submit">Create Team</button>
+        </form>
+        <button id="view-teams">View Teams</button>
+
+        <div class="results" id="team-results"></div>
+
+        <h3>View Team Roster</h3>
+
+        <form id="view-roster-form">
+            <label for="roster-team-id">Team ID</label>
+            <input type="number" id="roster-team-id"
+                placeholder="Enter team ID" min="1" required>
+
+            <button type="submit">View Roster</button>
+        </form>
+    </section>
+
+    <section id="player-management">
+        <h2>Player Management</h2>
+
+        <label for="player-api-key">API Key</label>
+        <input type="password" id="player-api-key"
+            placeholder="Enter Player Service API key">
+
+        <form id="draft-player-form">
+            <label for="player-id">Draft a Player</label>
+            <input type="number" id="player-id"
+                placeholder="Enter player ID" min="1" required>
+
+            <label for="team-id">For Team ID</label>
+            <input type="number" id="team-id"
+                placeholder="Enter team ID" min="1" required>
+
+            <button type="submit">Draft Player</button>
+        </form>
+        <button id="view-available-players">View Available Players</button>
+
+        <h3>Release a Player</h3>
+
+        <form id="release-player-form">
+            <label for="release-player-id">Player ID</label>
+            <input type="number" id="release-player-id"
+                placeholder="Enter player ID" min="1" required>
+
+            <label for="release-team-id">Team ID</label>
+            <input type="number" id="release-team-id"
+                placeholder="Enter team ID" min="1" required>
+
+            <button type="submit">Release Player</button>
+        </form>
+        <div class="results" id="player-results"></div>
+    </section>
+
+    <section id="performance-tracking">
+        <h2>Performance Tracking</h2>
+        <button id="simulate-competition">Simulate Competition</button>
+        <div class="results" id="competition-results"></div>
+    </section>
+
+    <section id="leaderboard">
+        <h2>Leaderboard</h2>
+        <button id="view-leaderboard">View Leaderboard</button>
+        <div class="results" id="leaderboard-results"></div>
+    </section>
+
+    <script>
+        const teamApiUrl = "https://dev422teammanagement-awehgrbwh3c2h5an.eastus-01.azurewebsites.net/api";
+
+        const playerApiUrl = "https://dev422playermanagment-hxdwe4axfsbze6h8.eastus-01.azurewebsites.net/api";
+
+        const performanceApiUrl = "";
+        const leaderboardApiUrl = "";
+
+        // Create a new team
+        document.getElementById("create-team-form")
+            .addEventListener("submit", async (e) => {
+
+            e.preventDefault();
+
+            const name = document.getElementById("team-name").value;
+            const ownerName = document.getElementById("owner-name").value;
+            const results = document.getElementById("team-results");
+
+            try {
+                const response = await fetch(`${teamApiUrl}/teams`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, ownerName })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Request failed: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                const pre = document.createElement("pre");
+                pre.textContent = JSON.stringify(result, null, 2);
+                results.replaceChildren(pre);
+
+            } catch (error) {
+                results.textContent = error.message;
+            }
+        });
+
+        // View all teams
+        document.getElementById("view-teams")
+            .addEventListener("click", async () => {
+
+            const results = document.getElementById("team-results");
+
+            try {
+                const response = await fetch(`${teamApiUrl}/teams`);
+
+                if (!response.ok) {
+                    throw new Error(`Request failed: ${response.status}`);
+                }
+
+                const teams = await response.json();
+
+                const pre = document.createElement("pre");
+                pre.textContent = JSON.stringify(teams, null, 2);
+                results.replaceChildren(pre);
+
+            } catch (error) {
+                results.textContent = error.message;
+            }
+        });
+
+        // View team roster
+        document.getElementById("view-roster-form")
+            .addEventListener("submit", async (e) => {
+
+            e.preventDefault();
+
+            const teamId = document.getElementById("roster-team-id").value;
+            const results = document.getElementById("team-results");
+
+            try {
+                const response = await fetch(
+                    `${teamApiUrl}/teams/${teamId}/roster`
+                );
+
+                if (!response.ok) {
+                    throw new Error(`Request failed: ${response.status}`);
+                }
+
+                const roster = await response.json();
+
+                const pre = document.createElement("pre");
+                pre.textContent = JSON.stringify(roster, null, 2);
+                results.replaceChildren(pre);
+
+            } catch (error) {
+                results.textContent = error.message;
+            }
+        });
+
+        // View available players
+        document.getElementById("view-available-players")
+            .addEventListener("click", async () => {
+
+            const apiKey = document.getElementById("player-api-key").value;
+            const results = document.getElementById("player-results");
+
+            try {
+                const response = await fetch(
+                    `${playerApiUrl}/players?availableOnly=true`, {
+                        headers: {
+                            "X-Api-Key": apiKey
+                        }
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error(`Request failed: ${response.status}`);
+                }
+
+                const players = await response.json();
+
+                const pre = document.createElement("pre");
+                pre.textContent = JSON.stringify(players, null, 2);
+                results.replaceChildren(pre);
+
+            } catch (error) {
+                results.textContent = error.message;
+            }
+        });
+
+        // Draft a player
+        document.getElementById("draft-player-form")
+            .addEventListener("submit", async (e) => {
+
+            e.preventDefault();
+
+            const playerId = Number(document.getElementById("player-id").value);
+            const teamId = Number(document.getElementById("team-id").value);
+            const apiKey = document.getElementById("player-api-key").value;
+            const results = document.getElementById("player-results");
+
+            try {
+                const response = await fetch(`${playerApiUrl}/players/draft`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-Api-Key": apiKey
+                    },
+                    body: JSON.stringify({ playerId, teamId })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || `Request failed: ${response.status}`);
+                }
+
+                const pre = document.createElement("pre");
+                pre.textContent = JSON.stringify(result, null, 2);
+                results.replaceChildren(pre);
+
+            } catch (error) {
+                results.textContent = error.message;
+            }
+        });
+
+        // Release a player
+        document.getElementById("release-player-form")
+            .addEventListener("submit", async (e) => {
+
+            e.preventDefault();
+
+            const playerId = Number(document.getElementById("release-player-id").value);
+            const teamId = Number(document.getElementById("release-team-id").value);
+            const apiKey = document.getElementById("player-api-key").value;
+            const results = document.getElementById("player-results");
+
+            try {
+                const response = await fetch(`${playerApiUrl}/players/release`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-Api-Key": apiKey
+                    },
+                    body: JSON.stringify({ playerId, teamId })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Request failed: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                const pre = document.createElement("pre");
+                pre.textContent = JSON.stringify(result, null, 2);
+                results.replaceChildren(pre);
+
+            } catch (error) {
+                results.textContent = error.message;
+            }
+        });
+
+        // Simulate competition
+        document.getElementById("simulate-competition").addEventListener("click", async () => {
+            const response = await fetch(`${apiBaseUrl}/competitions/simulate`, { method: "POST" });
+            const result = await response.json();
+            document.getElementById("competition-results").innerHTML = `<pre>${JSON.stringify(result, null, 2)}</pre>`;
+        });
+
+        // View leaderboard
+        document.getElementById("view-leaderboard").addEventListener("click", async () => {
+            const response = await fetch(`${apiBaseUrl}/leaderboard`);
+            const result = await response.json();
+            document.getElementById("leaderboard-results").innerHTML = `<pre>${JSON.stringify(result, null, 2)}</pre>`;
+        });
+    </script>
+</body>
+</html>
