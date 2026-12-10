@@ -1,4 +1,4 @@
-@LeaderboardService_HostAddress = https://localhost:7081
+@LeaderboardService_HostAddress = https://dev422leaderboard-vitoria-f2gkhzend4ddc2hs.eastus-01.azurewebsites.net
 @LeaderboardApiKey = YOUR_LEADERBOARD_KEY
 
 ### Test ranking with tied scores.
