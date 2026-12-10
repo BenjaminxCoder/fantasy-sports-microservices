@@ -1,5 +1,5 @@
 @LeaderboardService_HostAddress = https://localhost:7081
-@LeaderboardApiKey =  YOUR_LEADERBOARD_KEY
+@LeaderboardApiKey = YOUR_LEADERBOARD_KEY
 
 ### Test ranking with tied scores.
 POST {{LeaderboardService_HostAddress}}/api/leaderboard/preview
