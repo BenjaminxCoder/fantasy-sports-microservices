@@ -1,0 +1,76 @@
+@LeaderboardService_HostAddress = https://dev422leaderboard-vitoria-f2gkhzend4ddc2hs.eastus-01.azurewebsites.net
+@LeaderboardApiKey = YOUR_LEADERBOARD_KEY
+
+### Test ranking with tied scores.
+POST {{LeaderboardService_HostAddress}}/api/leaderboard/preview
+Content-Type: application/json
+X-Api-Key: {{LeaderboardApiKey}}
+
+[
+  {
+    "teamId": 1,
+    "teamName": "Blue",
+    "totalPoints": 80
+  },
+  {
+    "teamId": 2,
+    "teamName": "Red",
+    "totalPoints": 120
+  },
+  {
+    "teamId": 3,
+    "teamName": "Purple",
+    "totalPoints": 120
+  }
+]
+
+### Check that an empty team list is rejected.
+POST {{LeaderboardService_HostAddress}}/api/leaderboard/preview
+Content-Type: application/json
+X-Api-Key: {{LeaderboardApiKey}}
+
+[]
+
+### Test communication with the Team Service.
+GET {{LeaderboardService_HostAddress}}/api/integration/teams
+X-Api-Key: {{LeaderboardApiKey}}
+
+### Test communication with the Player Service.
+GET {{LeaderboardService_HostAddress}}/api/integration/players
+X-Api-Key: {{LeaderboardApiKey}}
+
+### Save sample rankings to the database.
+POST {{LeaderboardService_HostAddress}}/api/leaderboard/test-snapshot
+Content-Type: application/json
+X-Api-Key: {{LeaderboardApiKey}}
+
+[
+  {
+    "teamId": 1,
+    "teamName": "Blue",
+    "totalPoints": 80
+  },
+  {
+    "teamId": 2,
+    "teamName": "Red",
+    "totalPoints": 120
+  },
+  {
+    "teamId": 3,
+    "teamName": "Purple",
+    "totalPoints": 120
+  }
+]
+
+### Read the latest saved leaderboard.
+GET {{LeaderboardService_HostAddress}}/api/leaderboard
+X-Api-Key: {{LeaderboardApiKey}}
+
+
+### Check player totals from the Performance Service.
+GET https://dev422performancetracking-dylan-hgergdewg5hbc5gk.eastus-01.azurewebsites.net/api/stats/totals?playerIDs=1,5,9
+X-Api-Key: DYLAN_API_KEY
+
+### Calculate and save real team rankings.
+POST {{LeaderboardService_HostAddress}}/api/leaderboard/refresh
+X-Api-Key: {{LeaderboardApiKey}}
