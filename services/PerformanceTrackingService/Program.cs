@@ -37,10 +37,15 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
+//cors
+builder.Services.AddCors(options =>
+    options.AddDefaultPolicy(policy => policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseCors();
 
 // Swagger UI only runs on your PC (Development), not on Azure.
 if (app.Environment.IsDevelopment())
