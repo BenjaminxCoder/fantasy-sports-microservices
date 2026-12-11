@@ -154,7 +154,7 @@
         const playerApiUrl = "https://dev422playermanagment-hxdwe4axfsbze6h8.eastus-01.azurewebsites.net/api";
 
         const performanceApiUrl = "";
-        const leaderboardApiUrl = "";
+        const leaderboardApiUrl = "https://dev422leaderboard-vitoria-f2gkhzend4ddc2hs.eastus-01.azurewebsites.net/api";
 
         // Create a new team
         document.getElementById("create-team-form")
@@ -344,19 +344,87 @@
             }
         });
 
-        // Simulate competition
-        document.getElementById("simulate-competition").addEventListener("click", async () => {
-            const response = await fetch(`${apiBaseUrl}/competitions/simulate`, { method: "POST" });
-            const result = await response.json();
-            document.getElementById("competition-results").innerHTML = `<pre>${JSON.stringify(result, null, 2)}</pre>`;
-        });
+        // Use the shared key entered in the existing API Key field.
+        function getSharedApiKey() {
+            const key = document.getElementById("player-api-key").value.trim();
 
-        // View leaderboard
-        document.getElementById("view-leaderboard").addEventListener("click", async () => {
-            const response = await fetch(`${apiBaseUrl}/leaderboard`);
-            const result = await response.json();
-            document.getElementById("leaderboard-results").innerHTML = `<pre>${JSON.stringify(result, null, 2)}</pre>`;
-        });
+            if (!key) {
+                throw new Error("Enter the shared API key in the Player Management API Key field.");
+            }
+
+            return key;
+        }
+
+        // Display API responses safely.
+        function showResult(element, data) {
+            const pre = document.createElement("pre");
+            pre.textContent = JSON.stringify(data, null, 2);
+            element.replaceChildren(pre);
+        }
+
+        // Simulate competition. This creates new performance data.
+        document.getElementById("simulate-competition")
+            .addEventListener("click", async () => {
+                const results = document.getElementById("competition-results");
+                const button = document.getElementById("simulate-competition");
+                button.disabled = true;
+
+                try {
+                    const apiKey = getSharedApiKey();
+                    results.textContent = "Simulating competition...";
+
+                    const response = await fetch(
+                        `${performanceApiUrl}/competitions/simulate`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-Api-Key": apiKey
+                        },
+                        body: JSON.stringify({})
+                    }
+                    );
+
+                    if (!response.ok) {
+                        throw new Error(`Simulation failed: ${response.status}`);
+                    }
+
+                    const text = await response.text();
+                    showResult(results, text ? JSON.parse(text) : {
+                        message: "Competition simulated."
+                    });
+                } catch (error) {
+                    results.textContent = error.message;
+                } finally {
+                    button.disabled = false;
+                }
+            });
+
+        // Retrieve the latest saved leaderboard.
+        document.getElementById("view-leaderboard")
+            .addEventListener("click", async () => {
+                const results = document.getElementById("leaderboard-results");
+
+                try {
+                    const apiKey = getSharedApiKey();
+                    results.textContent = "Loading leaderboard...";
+
+                    const response = await fetch(
+                        `${leaderboardApiUrl}/leaderboard`, {
+                        headers: {
+                            "X-Api-Key": apiKey
+                        }
+                    }
+                    );
+
+                    if (!response.ok) {
+                        throw new Error(`Leaderboard request failed: ${response.status}`);
+                    }
+
+                    showResult(results, await response.json());
+                } catch (error) {
+                    results.textContent = error.message;
+                }
+            });
     </script>
 </body>
 </html>
