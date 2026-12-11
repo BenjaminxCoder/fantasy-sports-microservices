@@ -77,11 +77,11 @@
         <form id="create-team-form">
             <label for="team-name">Team Name</label>
             <input type="text" id="team-name"
-                placeholder="Enter team name" required>
+                   placeholder="Enter team name" required>
 
             <label for="owner-name">Owner Name</label>
             <input type="text" id="owner-name"
-                placeholder="Enter owner name" required>
+                   placeholder="Enter owner name" required>
 
             <button type="submit">Create Team</button>
         </form>
@@ -94,7 +94,7 @@
         <form id="view-roster-form">
             <label for="roster-team-id">Team ID</label>
             <input type="number" id="roster-team-id"
-                placeholder="Enter team ID" min="1" required>
+                   placeholder="Enter team ID" min="1" required>
 
             <button type="submit">View Roster</button>
         </form>
@@ -105,16 +105,16 @@
 
         <label for="player-api-key">API Key</label>
         <input type="password" id="player-api-key"
-            placeholder="Enter Player Service API key">
+               placeholder="Enter Player Service API key">
 
         <form id="draft-player-form">
             <label for="player-id">Draft a Player</label>
             <input type="number" id="player-id"
-                placeholder="Enter player ID" min="1" required>
+                   placeholder="Enter player ID" min="1" required>
 
             <label for="team-id">For Team ID</label>
             <input type="number" id="team-id"
-                placeholder="Enter team ID" min="1" required>
+                   placeholder="Enter team ID" min="1" required>
 
             <button type="submit">Draft Player</button>
         </form>
@@ -125,11 +125,11 @@
         <form id="release-player-form">
             <label for="release-player-id">Player ID</label>
             <input type="number" id="release-player-id"
-                placeholder="Enter player ID" min="1" required>
+                   placeholder="Enter player ID" min="1" required>
 
             <label for="release-team-id">Team ID</label>
             <input type="number" id="release-team-id"
-                placeholder="Enter team ID" min="1" required>
+                   placeholder="Enter team ID" min="1" required>
 
             <button type="submit">Release Player</button>
         </form>
@@ -138,6 +138,19 @@
 
     <section id="performance-tracking">
         <h2>Performance Tracking</h2>
+
+        <label for="performance-api-key">API Key</label>
+        <input type="password" id="performance-api-key"
+               placeholder="Enter Performance Service API key">
+
+        <label for="game-name">Game Name (optional)</label>
+        <input type="text" id="game-name"
+               placeholder="Game 1">
+
+        <label for="game-player-ids">Player IDs (optional, comma-separated)</label>
+        <input type="text" id="game-player-ids"
+               placeholder="Leave empty to simulate every player from the Player Service">
+
         <button id="simulate-competition">Simulate Competition</button>
         <div class="results" id="competition-results"></div>
     </section>
@@ -153,196 +166,196 @@
 
         const playerApiUrl = "https://dev422playermanagment-hxdwe4axfsbze6h8.eastus-01.azurewebsites.net/api";
 
-        const performanceApiUrl = "";
+        const performanceApiUrl = "https://dev422performancetracking-dylan-hgergdewg5hbc5gk.eastus-01.azurewebsites.net/api";
         const leaderboardApiUrl = "https://dev422leaderboard-vitoria-f2gkhzend4ddc2hs.eastus-01.azurewebsites.net/api";
 
         // Create a new team
         document.getElementById("create-team-form")
             .addEventListener("submit", async (e) => {
 
-            e.preventDefault();
+                e.preventDefault();
 
-            const name = document.getElementById("team-name").value;
-            const ownerName = document.getElementById("owner-name").value;
-            const results = document.getElementById("team-results");
+                const name = document.getElementById("team-name").value;
+                const ownerName = document.getElementById("owner-name").value;
+                const results = document.getElementById("team-results");
 
-            try {
-                const response = await fetch(`${teamApiUrl}/teams`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ name, ownerName })
-                });
+                try {
+                    const response = await fetch(`${teamApiUrl}/teams`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ name, ownerName })
+                    });
 
-                if (!response.ok) {
-                    throw new Error(`Request failed: ${response.status}`);
+                    if (!response.ok) {
+                        throw new Error(`Request failed: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+
+                    const pre = document.createElement("pre");
+                    pre.textContent = JSON.stringify(result, null, 2);
+                    results.replaceChildren(pre);
+
+                } catch (error) {
+                    results.textContent = error.message;
                 }
-
-                const result = await response.json();
-
-                const pre = document.createElement("pre");
-                pre.textContent = JSON.stringify(result, null, 2);
-                results.replaceChildren(pre);
-
-            } catch (error) {
-                results.textContent = error.message;
-            }
-        });
+            });
 
         // View all teams
         document.getElementById("view-teams")
             .addEventListener("click", async () => {
 
-            const results = document.getElementById("team-results");
+                const results = document.getElementById("team-results");
 
-            try {
-                const response = await fetch(`${teamApiUrl}/teams`);
+                try {
+                    const response = await fetch(`${teamApiUrl}/teams`);
 
-                if (!response.ok) {
-                    throw new Error(`Request failed: ${response.status}`);
+                    if (!response.ok) {
+                        throw new Error(`Request failed: ${response.status}`);
+                    }
+
+                    const teams = await response.json();
+
+                    const pre = document.createElement("pre");
+                    pre.textContent = JSON.stringify(teams, null, 2);
+                    results.replaceChildren(pre);
+
+                } catch (error) {
+                    results.textContent = error.message;
                 }
-
-                const teams = await response.json();
-
-                const pre = document.createElement("pre");
-                pre.textContent = JSON.stringify(teams, null, 2);
-                results.replaceChildren(pre);
-
-            } catch (error) {
-                results.textContent = error.message;
-            }
-        });
+            });
 
         // View team roster
         document.getElementById("view-roster-form")
             .addEventListener("submit", async (e) => {
 
-            e.preventDefault();
+                e.preventDefault();
 
-            const teamId = document.getElementById("roster-team-id").value;
-            const results = document.getElementById("team-results");
+                const teamId = document.getElementById("roster-team-id").value;
+                const results = document.getElementById("team-results");
 
-            try {
-                const response = await fetch(
-                    `${teamApiUrl}/teams/${teamId}/roster`
-                );
+                try {
+                    const response = await fetch(
+                        `${teamApiUrl}/teams/${teamId}/roster`
+                    );
 
-                if (!response.ok) {
-                    throw new Error(`Request failed: ${response.status}`);
+                    if (!response.ok) {
+                        throw new Error(`Request failed: ${response.status}`);
+                    }
+
+                    const roster = await response.json();
+
+                    const pre = document.createElement("pre");
+                    pre.textContent = JSON.stringify(roster, null, 2);
+                    results.replaceChildren(pre);
+
+                } catch (error) {
+                    results.textContent = error.message;
                 }
-
-                const roster = await response.json();
-
-                const pre = document.createElement("pre");
-                pre.textContent = JSON.stringify(roster, null, 2);
-                results.replaceChildren(pre);
-
-            } catch (error) {
-                results.textContent = error.message;
-            }
-        });
+            });
 
         // View available players
         document.getElementById("view-available-players")
             .addEventListener("click", async () => {
 
-            const apiKey = document.getElementById("player-api-key").value;
-            const results = document.getElementById("player-results");
+                const apiKey = document.getElementById("player-api-key").value;
+                const results = document.getElementById("player-results");
 
-            try {
-                const response = await fetch(
-                    `${playerApiUrl}/players?availableOnly=true`, {
+                try {
+                    const response = await fetch(
+                        `${playerApiUrl}/players?availableOnly=true`, {
                         headers: {
                             "X-Api-Key": apiKey
                         }
                     }
-                );
+                    );
 
-                if (!response.ok) {
-                    throw new Error(`Request failed: ${response.status}`);
+                    if (!response.ok) {
+                        throw new Error(`Request failed: ${response.status}`);
+                    }
+
+                    const players = await response.json();
+
+                    const pre = document.createElement("pre");
+                    pre.textContent = JSON.stringify(players, null, 2);
+                    results.replaceChildren(pre);
+
+                } catch (error) {
+                    results.textContent = error.message;
                 }
-
-                const players = await response.json();
-
-                const pre = document.createElement("pre");
-                pre.textContent = JSON.stringify(players, null, 2);
-                results.replaceChildren(pre);
-
-            } catch (error) {
-                results.textContent = error.message;
-            }
-        });
+            });
 
         // Draft a player
         document.getElementById("draft-player-form")
             .addEventListener("submit", async (e) => {
 
-            e.preventDefault();
+                e.preventDefault();
 
-            const playerId = Number(document.getElementById("player-id").value);
-            const teamId = Number(document.getElementById("team-id").value);
-            const apiKey = document.getElementById("player-api-key").value;
-            const results = document.getElementById("player-results");
+                const playerId = Number(document.getElementById("player-id").value);
+                const teamId = Number(document.getElementById("team-id").value);
+                const apiKey = document.getElementById("player-api-key").value;
+                const results = document.getElementById("player-results");
 
-            try {
-                const response = await fetch(`${playerApiUrl}/players/draft`, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "X-Api-Key": apiKey
-                    },
-                    body: JSON.stringify({ playerId, teamId })
-                });
+                try {
+                    const response = await fetch(`${playerApiUrl}/players/draft`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-Api-Key": apiKey
+                        },
+                        body: JSON.stringify({ playerId, teamId })
+                    });
 
-                const result = await response.json();
+                    const result = await response.json();
 
-                if (!response.ok) {
-                    throw new Error(result.message || `Request failed: ${response.status}`);
+                    if (!response.ok) {
+                        throw new Error(result.message || `Request failed: ${response.status}`);
+                    }
+
+                    const pre = document.createElement("pre");
+                    pre.textContent = JSON.stringify(result, null, 2);
+                    results.replaceChildren(pre);
+
+                } catch (error) {
+                    results.textContent = error.message;
                 }
-
-                const pre = document.createElement("pre");
-                pre.textContent = JSON.stringify(result, null, 2);
-                results.replaceChildren(pre);
-
-            } catch (error) {
-                results.textContent = error.message;
-            }
-        });
+            });
 
         // Release a player
         document.getElementById("release-player-form")
             .addEventListener("submit", async (e) => {
 
-            e.preventDefault();
+                e.preventDefault();
 
-            const playerId = Number(document.getElementById("release-player-id").value);
-            const teamId = Number(document.getElementById("release-team-id").value);
-            const apiKey = document.getElementById("player-api-key").value;
-            const results = document.getElementById("player-results");
+                const playerId = Number(document.getElementById("release-player-id").value);
+                const teamId = Number(document.getElementById("release-team-id").value);
+                const apiKey = document.getElementById("player-api-key").value;
+                const results = document.getElementById("player-results");
 
-            try {
-                const response = await fetch(`${playerApiUrl}/players/release`, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "X-Api-Key": apiKey
-                    },
-                    body: JSON.stringify({ playerId, teamId })
-                });
+                try {
+                    const response = await fetch(`${playerApiUrl}/players/release`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-Api-Key": apiKey
+                        },
+                        body: JSON.stringify({ playerId, teamId })
+                    });
 
-                if (!response.ok) {
-                    throw new Error(`Request failed: ${response.status}`);
+                    if (!response.ok) {
+                        throw new Error(`Request failed: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+
+                    const pre = document.createElement("pre");
+                    pre.textContent = JSON.stringify(result, null, 2);
+                    results.replaceChildren(pre);
+
+                } catch (error) {
+                    results.textContent = error.message;
                 }
-
-                const result = await response.json();
-
-                const pre = document.createElement("pre");
-                pre.textContent = JSON.stringify(result, null, 2);
-                results.replaceChildren(pre);
-
-            } catch (error) {
-                results.textContent = error.message;
-            }
-        });
+            });
 
         // Use the shared key entered in the existing API Key field.
         function getSharedApiKey() {
@@ -365,37 +378,40 @@
         // Simulate competition. This creates new performance data.
         document.getElementById("simulate-competition")
             .addEventListener("click", async () => {
+
+                const apiKey = document.getElementById("performance-api-key").value;
+                const name = document.getElementById("game-name").value.trim();
+                const playerIDs = document.getElementById("game-player-ids").value
+                    .split(",").map(id => id.trim()).filter(id => id !== "").map(Number);
                 const results = document.getElementById("competition-results");
-                const button = document.getElementById("simulate-competition");
-                button.disabled = true;
+
+                const body = {};
+                if (name) body.name = name;
+                if (playerIDs.length > 0) body.playerIDs = playerIDs;
 
                 try {
-                    const apiKey = getSharedApiKey();
-                    results.textContent = "Simulating competition...";
-
-                    const response = await fetch(
-                        `${performanceApiUrl}/competitions/simulate`, {
+                    const response = await fetch(`${performanceApiUrl}/competitions/simulate`, {
                         method: "POST",
                         headers: {
                             "Content-Type": "application/json",
                             "X-Api-Key": apiKey
                         },
-                        body: JSON.stringify({})
-                    }
-                    );
-
-                    if (!response.ok) {
-                        throw new Error(`Simulation failed: ${response.status}`);
-                    }
+                        body: JSON.stringify(body)
+                    });
 
                     const text = await response.text();
-                    showResult(results, text ? JSON.parse(text) : {
-                        message: "Competition simulated."
-                    });
+                    const result = text ? JSON.parse(text) : {};
+
+                    if (!response.ok) {
+                        throw new Error(result.detail || result.title || `Request failed: ${response.status}`);
+                    }
+
+                    const pre = document.createElement("pre");
+                    pre.textContent = JSON.stringify(result, null, 2);
+                    results.replaceChildren(pre);
+
                 } catch (error) {
                     results.textContent = error.message;
-                } finally {
-                    button.disabled = false;
                 }
             });
 
