@@ -21,6 +21,16 @@ builder.Services.AddScoped<LeaderboardService.Services.LeaderboardStorageService
 builder.Services.AddScoped<LeaderboardService.Services.PerformanceApiClient>();
 builder.Services.AddScoped<LeaderboardService.Services.LeaderboardRefreshService>();
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+    {
+        policy.WithOrigins("http://localhost:5500")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
 
 var app = builder.Build();
 
@@ -31,6 +41,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseRouting();
+app.UseCors("Frontend");
+
 app.UseMiddleware<LeaderboardService.Middleware.ApiKeyMiddleware>();
 
 app.UseAuthorization();
