@@ -71,6 +71,14 @@
         <p>Manage your teams, draft players, and track performance!</p>
     </header>
 
+    <section id="api-configuration">
+        <h2>API Configuration</h2>
+
+        <label for="shared-api-key">Shared API Key</label>
+        <input type="password" id="shared-api-key"
+            placeholder="Enter shared API key">
+    </section>
+
     <section id="team-management">
         <h2>Team Management</h2>
 
@@ -103,10 +111,6 @@
     <section id="player-management">
         <h2>Player Management</h2>
 
-        <label for="player-api-key">API Key</label>
-        <input type="password" id="player-api-key"
-               placeholder="Enter Player Service API key">
-
         <form id="draft-player-form">
             <label for="player-id">Draft a Player</label>
             <input type="number" id="player-id"
@@ -138,10 +142,6 @@
 
     <section id="performance-tracking">
         <h2>Performance Tracking</h2>
-
-        <label for="performance-api-key">API Key</label>
-        <input type="password" id="performance-api-key"
-               placeholder="Enter Performance Service API key">
 
         <label for="game-name">Game Name (optional)</label>
         <input type="text" id="game-name"
@@ -258,7 +258,7 @@
         document.getElementById("view-available-players")
             .addEventListener("click", async () => {
 
-                const apiKey = document.getElementById("player-api-key").value;
+                const apiKey = getSharedApiKey();
                 const results = document.getElementById("player-results");
 
                 try {
@@ -293,7 +293,7 @@
 
                 const playerId = Number(document.getElementById("player-id").value);
                 const teamId = Number(document.getElementById("team-id").value);
-                const apiKey = document.getElementById("player-api-key").value;
+                const apiKey = getSharedApiKey();
                 const results = document.getElementById("player-results");
 
                 try {
@@ -329,7 +329,7 @@
 
                 const playerId = Number(document.getElementById("release-player-id").value);
                 const teamId = Number(document.getElementById("release-team-id").value);
-                const apiKey = document.getElementById("player-api-key").value;
+                const apiKey = getSharedApiKey();
                 const results = document.getElementById("player-results");
 
                 try {
@@ -359,10 +359,10 @@
 
         // Use the shared key entered in the existing API Key field.
         function getSharedApiKey() {
-            const key = document.getElementById("player-api-key").value.trim();
+            const key = document.getElementById("shared-api-key").value.trim();
 
             if (!key) {
-                throw new Error("Enter the shared API key in the Player Management API Key field.");
+                throw new Error("Please enter the shared API key.");
             }
 
             return key;
@@ -379,7 +379,7 @@
         document.getElementById("simulate-competition")
             .addEventListener("click", async () => {
 
-                const apiKey = document.getElementById("performance-api-key").value;
+                const apiKey = getSharedApiKey();
                 const name = document.getElementById("game-name").value.trim();
                 const playerIDs = document.getElementById("game-player-ids").value
                     .split(",").map(id => id.trim()).filter(id => id !== "").map(Number);
